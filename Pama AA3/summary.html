@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Summary</title>
+    <style>
+        body { font-family: Arial; background-color: #f4f4f4; padding: 50px; }
+        .summary-box { background: white; padding: 25px; border-radius: 10px; width: 450px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .row { margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid #eee; }
+        .label { font-weight: bold; }
+        .thanks { text-align: center; color: #4CAF50; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="summary-box">
+    <h2>Order Details</h2>
+    <div class="row"><span class="label">Customer:</span> <span id="outName"></span></div>
+    <div class="row"><span class="label">Product:</span> <span id="outProd"></span></div>
+    <div class="row"><span class="label">Quantity:</span> <span id="outQty"></span></div>
+    <div class="row"><span class="label">Total Amount:</span> PHP <span id="outTotal"></span></div>
+    <div class="row"><span class="label">Pickup:</span> <span id="outPick"></span></div>
+    <div class="row" id="addrDiv"><span class="label">Address:</span> <span id="outAddr"></span></div>
+    
+    <h3 class="thanks">Thank you for your pre-order!</h3>
+    <button onclick="window.location.href='preorder.html'" style="width:100%; padding:10px; cursor:pointer;">Back to Form</button>
+</div>
+
+<script>
+    function getCookie(name) {
+        var nameEQ = name + "=";
+        var ca = document.cookie.split(';');
+        for(var i=0; i < ca.length; i++) {
+            var c = ca[i].trim();
+            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length, c.length);
+        }
+        return "";
+    }
+
+    window.onload = function() {
+        var name = getCookie("custName");
+        var product = localStorage.getItem("prodName");
+        var quantity = localStorage.getItem("prodQty");
+        var pickup = localStorage.getItem("prodPick");
+        var address = localStorage.getItem("prodAddr");
+
+        var unitPrice = 0;
+        if (product.includes("500")) { unitPrice = 500; }
+        if (product.includes("800")) { unitPrice = 800; }
+        var total = unitPrice * parseInt(quantity);
+
+        document.getElementById("outName").innerHTML = name;
+        document.getElementById("outProd").innerHTML = product;
+        document.getElementById("outQty").innerHTML = quantity;
+        document.getElementById("outTotal").innerHTML = total;
+        document.getElementById("outPick").innerHTML = pickup;
+
+        if (pickup == "Delivery") {
+            document.getElementById("outAddr").innerHTML = address;
+        } else {
+            document.getElementById("addrDiv").style.display = "none";
+        }
+    };
+</script>
+</body>
+</html>

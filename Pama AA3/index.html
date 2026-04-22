@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pre-Order Form</title>
+<style>
+body {
+font-family: Arial;
+background-color: #f4f4f4;
+}
+
+.container {
+width: 500px;
+margin: auto;
+background: white;
+padding: 20px;
+border-radius: 10px;
+margin-top: 50px;
+box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select {
+width: 95%;
+padding: 8px;
+margin: 8px 0;
+}
+
+#terms {
+width: 10%;
+}
+
+button {
+padding: 10px;
+width: 100%;
+margin-top: 5px;
+background-color: #4CAF50;
+color: white;
+border: none;
+cursor: pointer;
+}
+
+button:hover {
+background-color: #45a049;
+}
+
+.error {
+color: red;
+margin-bottom: 10px;
+min-height: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Science Project Pre-Order</h2>
+
+<p>Our STEM project is a Solar-Powered Phone Case that charges your battery using sunlight. It is perfect for students who are always outdoors and need a reliable power source. The case is made from recycled plastic and is very eco-friendly. It is lightweight and fits most modern smartphones easily. Pre-ordering now helps our team reach our goal for the STEM Fair!</p>
+
+<div id="errorMsg" class="error"></div>
+
+<form onsubmit="return handleOrder()">
+
+<label>Name:</label>
+<input type="text" id="name">
+
+<label>Product:</label>
+<select id="variant">
+<option value="">Select</option>
+<option value="Small Case (PHP 500)">Small Case (PHP 500)</option>
+<option value="Large Case (PHP 800)">Large Case (PHP 800)</option>
+</select>
+
+<label>Quantity:</label>
+<input type="number" id="quantity">
+
+<label>Pickup Method:</label>
+<select id="pickup">
+<option value="">Select</option>
+<option value="Delivery">Delivery</option>
+<option value="Meetup">Meetup</option>
+</select>
+
+<label>Address (for delivery only):</label>
+<input type="text" id="address">
+
+<label>
+<input type="checkbox" id="terms"> I accept terms
+</label>
+<br><br>
+
+<button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+<button type="submit">Submit</button>
+
+</form>
+</div>
+
+<script>
+
+function setCookie(name, value, maxAge) {
+    document.cookie = name + "=" + value + "; max-age=" + maxAge + "; path=/";
+}
+
+function getCookie(name) {
+    var nameEQ = name + "=";
+    var ca = document.cookie.split(';');
+    for(var i=0; i < ca.length; i++) {
+        var c = ca[i].trim();
+        if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length, c.length);
+    }
+    return "";
+}
+
+function deleteCookie(name) {
+    document.cookie = name + "=; max-age=0; path=/";
+}
+
+function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    var nameInput = document.getElementById("name").value;
+    var prodInput = document.getElementById("variant").value;
+    var qtyInput = document.getElementById("quantity").value;
+    var pickInput = document.getElementById("pickup").value;
+    var addrInput = document.getElementById("address").value;
+    var checkInput = document.getElementById("terms").checked;
+
+    var errors = [];
+    if (nameInput == "") { errors.push("customer name"); }
+    if (prodInput == "") { errors.push("product"); }
+    if (qtyInput == "" || qtyInput <= 0) { errors.push("valid quantity"); }
+    if (pickInput == "") { errors.push("pickup method"); }
+    if (pickInput == "Delivery" && addrInput == "") { errors.push("address"); }
+    if (checkInput == false) { errors.push("terms checkbox"); }
+
+    if (errors.length > 0) {
+        document.getElementById("errorMsg").innerHTML = "The following fields cannot be empty or are invalid: " + errors.join(", ");
+        return false;
+    }
+
+    setCookie("custName", nameInput, 3600);
+    localStorage.setItem("prodName", prodInput);
+    localStorage.setItem("prodQty", qtyInput);
+    localStorage.setItem("prodPick", pickInput);
+    localStorage.setItem("prodAddr", addrInput);
+
+    window.location.href = "summary.html";
+
+    return false;
+}
+
+function loadPreviousOrder() {
+    var savedName = getCookie("custName");
+    
+    if (savedName == "") {
+        document.getElementById("errorMsg").innerHTML = "No previous order data";
+    } else {
+        document.getElementById("name").value = savedName;
+        document.getElementById("variant").value = localStorage.getItem("prodName");
+        document.getElementById("quantity").value = localStorage.getItem("prodQty");
+        document.getElementById("pickup").value = localStorage.getItem("prodPick");
+        document.getElementById("address").value = localStorage.getItem("prodAddr");
+    }
+}
+
+</script>
+
+</body>
+</html>
